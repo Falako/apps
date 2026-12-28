@@ -384,6 +384,7 @@ def build(name, *, sideload=False):
         settings = APPS / name / "settings.html"
         if not settings.is_file():
             raise ValueError(f"apps/{name}/settings.html is missing")
+        subprocess.run([ROOT / "scripts/settings", "sideload", settings], check=True)
         output.parent.mkdir(parents=True, exist_ok=True)
         bundle = ["--settings", settings, "--bundle-output", output]
     env = dict(os.environ)

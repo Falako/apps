@@ -39,7 +39,7 @@ WP2 := uv run --quiet --locked --project $(SDK) wp2apps
 WHERE = $(if $(ADDRESS),--address $(ADDRESS),--hci-port $(or $(HCI_PORT),$(error set HCI_PORT=<port> or ADDRESS=<watch>)))
 need = $(if $($(1)),,$(error set $(1)=<$(2)>))
 
-.PHONY: help doctor sdk figos new settings build sideload check test sim fw nor emu run scan list remove clean
+.PHONY: help doctor sdk figos new settings build sideload test-sideload check test sim fw nor emu run scan list remove clean
 
 help:
 	@echo 'sdk                  fetch wp2-apps at the pinned commit into $(SDK) (every target below does it)'
@@ -48,6 +48,7 @@ help:
 	@echo 'settings [APP=x]     x'"'"'s settings page in the browser, made if missing (without APP: every component)'
 	@echo 'build [APP=x]        target/x.wp2app (all apps without APP; a figOS app in figos/x too)'
 	@echo 'sideload APP=x       also build target/sideload/x-sideload.wp2app with settings.html for FMC Companion'
+	@echo 'test-sideload        check bundled settings and the plain watch packages'
 	@echo 'check                validate every store.toml/store.md'
 	@echo 'test [APP=x]         host unit tests, and the shared crates in crates/'
 	@echo 'sim APP=x            run the app on this computer in the wp2-apps simulator, args in SIM_ARGS'
@@ -120,6 +121,9 @@ build: sdk figos
 sideload: sdk figos
 	$(call need,APP,name)
 	scripts/store sideload $(APP)
+
+test-sideload:
+	scripts/test-sideload
 
 check:
 	scripts/store check
