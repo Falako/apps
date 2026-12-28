@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Build both ways with the same SDK. Run from the repository root."""
+from pathlib import Path
+import subprocess
+
+
+def make(target, app, error=None):
+    result = subprocess.run(["make", target, f"APP={app}"], stderr=subprocess.PIPE, text=True)
+    if error:
+        assert result.returncode and error in result.stderr, result.stderr
+    elif result.returncode:
+        raise SystemExit(result.stderr)
+
+
+app = "before-i-go"
+plain = Path(f"target/{app}.wp2app")
+bundle = Path(f"target/sideload/{app}-sideload.wp2app")
+html = Path(f"apps/{app}/settings.html").read_bytes()
+make("sideload", app)
+watch = plain.read_bytes()
+assert bundle.read_bytes() == watch + html + len(html).to_bytes(4, "little") + b"FMC1"
+bundle.unlink()
+make("build", app)
+assert plain.read_bytes() == watch
+assert not bundle.exists()
+make("sideload", "notes", "apps/notes/settings.html is missing")
+make("sideload", "agenda", "only native apps can bundle settings")

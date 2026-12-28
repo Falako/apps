@@ -121,11 +121,26 @@ A refused call throws an Error whose message is `invalid`, `token` (a token give
 - It starts from `color-scheme: light dark` and the system font at 17 px. Keep both, and look at it in light and dark, on
   iOS and Android.
 
-The companion reads the file from `main` on GitHub, so a merge publishes it, with no build and no store release. That's
-why a change to `settings.html` alone needs no new `version`. When the page and the watch app change together, people
-can have the new page and the old app: keep it working for both.
+For store installs, Companion reads the file from `main` on GitHub. A merge publishes it without a build or a store
+release. A change to `settings.html` alone needs no new `version`. When the page and the watch app change together,
+keep the new page working with the old app too.
 
 To try one in a browser: `make settings APP=<name>`.
+
+### Sideload a settings page
+
+This needs an SDK with `wp2apps pack --settings` and `--bundle-output`. To try a page before it reaches
+`main`, run `make sideload APP=before-i-go` and open
+`target/sideload/before-i-go-sideload.wp2app` in a version of FMC Companion that supports bundled settings.
+Companion keeps the page on the phone and strips it before sending the app to the watch. Only native apps
+can bundle a page. For figOS, use `make build` as usual.
+
+A bundled page can use only `fmc.get`, `fmc.set` and `fmc.haptic`. [Before I Go](../apps/before-i-go/settings.html) needs
+only a list. Pages that make requests, set headers or sign in still need the page from GitHub.
+
+Use the plain `target/before-i-go.wp2app` for the web installer or `wp2apps`. The store and `make run` use that
+file too. The bundle starts with those exact bytes, including any widget icons, followed by the UTF-8 bytes of
+`settings.html` (1–262144 bytes), their count as a little-endian u32 and the four bytes `FMC1`.
 
 ## One link, several sessions
 
